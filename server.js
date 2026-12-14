@@ -8,6 +8,7 @@ const PRIVES = new Set(['/server.js', '/package.json', '/package-lock.json', '/r
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/index.html';
+  if (p.startsWith('/models/')) p = p.slice(7);
   if (PRIVES.has(p)) { res.writeHead(403); return res.end(); }
   const f = path.normalize(path.join(PUB, p));
   if (!f.startsWith(PUB)) { res.writeHead(403); return res.end(); }
@@ -17,7 +18,6 @@ const server = http.createServer((req, res) => {
     res.end(d);
   });
 });
-
 
 const wss = new WebSocketServer({ server, maxPayload: 8192 });
 const rooms = new Map();   // nom -> Map(id -> { ws, pres })
