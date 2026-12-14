@@ -1,12 +1,14 @@
 // Serveur de "Dernier Rappel" : fichiers statiques + salles temps réel (WebSocket)
 const http = require('http'), fs = require('fs'), path = require('path');
 const { WebSocketServer } = require('ws');
-const PORT = process.env.PORT || 3000, PUB = path.join(__dirname, 'public'), MAXP = 8;
+const PORT = process.env.PORT || 3000, PUB = __dirname, MAXP = 8;
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.glb': 'model/gltf-binary', '.json': 'application/json', '.png': 'image/png' };
+const PRIVES = new Set(['/server.js', '/package.json', '/package-lock.json', '/render.yaml', '/README.md']);
 
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p === '/') p = '/index.html';
+  if (PRIVES.has(p)) { res.writeHead(403); return res.end(); }
   const f = path.normalize(path.join(PUB, p));
   if (!f.startsWith(PUB)) { res.writeHead(403); return res.end(); }
   fs.readFile(f, (e, d) => {
@@ -15,6 +17,7 @@ const server = http.createServer((req, res) => {
     res.end(d);
   });
 });
+
 
 const wss = new WebSocketServer({ server, maxPayload: 8192 });
 const rooms = new Map();   // nom -> Map(id -> { ws, pres })
