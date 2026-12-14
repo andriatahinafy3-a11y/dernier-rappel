@@ -197,9 +197,8 @@ function cineClear(){barOn(false);$('sub').textContent='';$('sub').dataset.t='';
 function fadeCut(){const f=$('fade');f.style.transition='none';f.style.opacity=1;f.offsetWidth;f.style.transition='';setTimeout(()=>f.style.opacity=0,350)}
 function startIntro(){cineClear();state='cine';cin={name:'intro',t:0,dur:33,subs:[[.5,'Cirque Valmont. Été 1987.'],[5,'Chaque soir, Rosalie la clown faisait rire toute la région.'],[10.5,'Puis les visiteurs ont commencé à disparaître. Trente et un, en une seule saison.'],[16.5,'On n’a jamais retrouvé personne.'],[20.5,'Le cirque a fermé. Rosalie, elle, n’est jamais partie.'],[25,'Elle collectionne toujours.'],[28.8,'Cette nuit, tu es entré. Trouve les 5 tickets. Ressors vivant.']]};barOn(true);$('intro').classList.add('hid');$('main').classList.add('hid');setMus('story');$('rec').classList.remove('hid');clown.visible=false;torch.intensity=halo.intensity=0}
 function endIntro(){start()}
-function showEnd(){state='over';setMus('menu');$('red').style.opacity=0;barOn(false);$('sub').textContent='';$('et').textContent='Numéro 32.';$('ep').textContent='Elle t’a gardé une place, à côté des autres. Tu ne repartiras plus.';$('end').classList.remove('hid')}
-$('sk').onclick=()=>{if(cin)cin.name==='intro'?endIntro():showEnd()};
-addEventListener('mousedown',()=>{if(state==='play'&&!locked)$('c').requestPointerLock?.()});
+function showEnd(){state='over';setMus('menu');$('red').style.opacity=0;barOn(false);$('sub').textContent='';$('et').textContent='Numéro 32.';$('ep').textContent='Ils t’ont gardé une place, à côté des autres. Tu ne repartiras plus.';$('end').classList.remove('hid')}
+
 // ---------- multijoueur, cachettes, scares
 let SEED=Math.floor(Date.now()/900000),myMask=0,lastMask=-1,hid=null,hy=0,br=1,disc=0,saw=0,srch=0,exitOn=0,room=null,decoy=null,decT=35,decoyT=0,tpT=18,runNow=0,wasH=false,lastC=null,lastPres=0,avLast=performance.now();
 const spots=[],avs=new Map();
@@ -331,7 +330,7 @@ function startKill(){const kg=killer||clown,dx=spawn[0]-cam.position.x,dz=spawn[
  cin={name:'kill',t:0,ph:0,kg,dir:[dx/l,dz/l],subs:[[.6,'Elle ne te tue pas tout de suite.'],[3.5,'Elle te traîne par les chevilles. Sans un bruit.'],[7,'Elle sait exactement où elle va.'],[10.5,'Une maison, au bout du chemin. Celle de Rosalie.'],[14.5,'Il y a déjà du monde.'],[17.5,'Trente et un visiteurs. Immobiles, sous des draps blancs.'],[21,'Elle aime que sa collection la regarde faire.'],[22.8,'Les autres sortent de l’ombre…'],[24.6,'Bienvenue, numéro 32.']]};
  barOn(true);$('red').style.opacity=0;$('hud').classList.add('hid');$('pr').textContent='';torch.intensity=0;halo.intensity=.15;MS.forEach(m=>{if(m.g!==kg)m.g.visible=false});kg.visible=true;kg.position.set(cam.position.x+dx/l*1.6,0,cam.position.z+dz/l*1.6);fadeCut();
  hm.forEach(h=>S.remove(h.g));hm=[];
- MONI.forEach(async(id,i)=>{const r=await mk(id);if(!r||!cin||cin.name!=='kill')return;const a=[[-3.2,-1],[3.2,-1],[-2.2,-3.5],[2.2,-3.5],[-4.2,1.5],[4.2,1.5],[-1.4,-4.5],[1.4,-4.5]][i]||[0,-4];r.g.position.set(400+a[0],0,400+a[1]);r.g.lookAt(400,0,401);r.g.visible=cin.ph>0;S.add(r.g);hm.push(r)})}
+ MONI.forEach(async(id,i)=>{const r=await mk(id);if(!r||!cin||cin.name!=='kill'){if(r)S.remove(r.g);return}const a=[[-3.2,-1],[3.2,-1],[-2.2,-3.5],[2.2,-3.5],[-4.2,1.5],[4.2,1.5],[-1.4,-4.5],[1.4,-4.5]][i]||[0,-4];r.g.position.set(400+a[0],0,400+a[1]);r.g.rotation.y=Math.atan2(-a[0],1-a[1]);r.g.visible=true;S.add(r.g);hm.push(r)})}
 
 function cineUpdate(dt,t){shake=0;
  if(state==='menu'){ang+=dt*.06;cam.position.set(4+Math.cos(ang)*27,5.5+Math.sin(t*.3),7+Math.sin(ang)*27);cam.lookAt(4,6,7);torch.intensity=halo.intensity=0;if(clown){const a=ang-.5;clown.position.set(4+Math.cos(a)*15,0,7+Math.sin(a)*15);clown.rotation.y=Math.atan2(cam.position.x-clown.position.x,cam.position.z-clown.position.z);clown.visible=Math.sin(t*.7)>-.5}return}
