@@ -302,7 +302,8 @@ function drawPanel(){const b=$('pc');b.textContent='';
  else if(panel==='set'){b.append(el('h2','Paramètres'));[['master','Volume général',0,1,.05],['music','Musique',0,1,.05],['sens','Sensibilité souris',.3,2.5,.1],['bright','Luminosité',.6,1.8,.05]].forEach(([k,n,lo,hi,st])=>{const r=el('label',n),i=document.createElement('input');i.type='range';i.min=lo;i.max=hi;i.step=st;i.value=MV[k];i.oninput=()=>{MV[k]=+i.value;applyVol()};r.append(i);b.append(r)})}}
 function openPanel(k){panel=k;$('pnl').classList.remove('hid');drawPanel();if(k==='char')preview(myChar)}
 $('pclose').onclick=closePanel;$('b-lv').onclick=()=>openPanel('level');$('b-mp').onclick=()=>openPanel('multi');$('b-ch').onclick=()=>openPanel('char');$('b-set').onclick=()=>openPanel('set');$('b-play').onclick=()=>launch(!!room);
-$('mn').onclick=goMain;setInterval(()=>{mpStat();if(room&&(panel==='multi'||panel==='level'))drawPanel()},900);
+$('mn').onclick=goMain;
+$('re').onclick=()=>{cineClear();$('end').classList.add('hid');start()};
 $('re').onclick=()=>{cineClear();$('end').classList.add('hid');start()};
 $('nm').oninput=()=>{myName=($('nm').value.replace(/[<>]/g,'').trim().slice(0,14))||defName};
 async function launch(m){if(!A)initAudio();A.resume();closePanel();myName=($('nm').value.replace(/[<>]/g,'').trim().slice(0,14))||defName;if(m&&room&&leaderMe()&&!full())goCtr=Date.now();pub(true);
@@ -331,7 +332,7 @@ function startKill(){const kg=killer||clown,dx=spawn[0]-cam.position.x,dz=spawn[
  cin={name:'kill',t:0,ph:0,kg,dir:[dx/l,dz/l],subs:[[.6,'Elle ne te tue pas tout de suite.'],[3.5,'Elle te traîne par les chevilles. Sans un bruit.'],[7,'Elle sait exactement où elle va.'],[10.5,'Une maison, au bout du chemin. Celle de Rosalie.'],[14.5,'Il y a déjà du monde.'],[17.5,'Trente et un visiteurs. Immobiles, sous des draps blancs.'],[21,'Elle aime que sa collection la regarde faire.'],[22.8,'Les autres sortent de l’ombre…'],[24.6,'Bienvenue, numéro 32.']]};
  barOn(true);$('red').style.opacity=0;$('hud').classList.add('hid');$('pr').textContent='';torch.intensity=0;halo.intensity=.15;MS.forEach(m=>{if(m.g!==kg)m.g.visible=false});kg.visible=true;kg.position.set(cam.position.x+dx/l*1.6,0,cam.position.z+dz/l*1.6);fadeCut();
  hm.forEach(h=>S.remove(h.g));hm=[];
- MONI.forEach(async(id,i)=>{const r=await mk(id);if(!r||!cin||cin.name!=='kill'){if(r)S.remove(r.g);return}const a=[[-3.2,-1],[3.2,-1],[-2.2,-3.5],[2.2,-3.5],[-4.2,1.5],[4.2,1.5],[-1.4,-4.5],[1.4,-4.5]][i]||[0,-4];r.g.position.set(400+a[0],0,400+a[1]);r.g.rotation.y=Math.atan2(-a[0],1-a[1]);r.g.visible=true;S.add(r.g);hm.push(r)})}
+ MONI.forEach(async(id,i)=>{const r=await mk(id);if(!r||!cin||cin.name!=='kill'){if(r)S.remove(r.g);return}const a=[[-3.2,-1],[3.2,-1],[-2.2,-3.5],[2.2,-3.5],[-4.2,1.5],[4.2,1.5],[-1.4,-4.5],[1.4,-4.5]][i]||[0,-4];r.g.position.set(400+a[0],0,400+a[1]);r.g.rotation.y=Math.atan2(-a[0],1-a[1]);r.g.visible=(cin.ph>0&&(cin.t-9)>9.6);S.add(r.g);hm.push(r)})}
 
 function cineUpdate(dt,t){shake=0;
  if(state==='menu'){ang+=dt*.06;cam.position.set(4+Math.cos(ang)*27,5.5+Math.sin(t*.3),7+Math.sin(ang)*27);cam.lookAt(4,6,7);torch.intensity=halo.intensity=0;if(clown){const a=ang-.5;clown.position.set(4+Math.cos(a)*15,0,7+Math.sin(a)*15);clown.rotation.y=Math.atan2(cam.position.x-clown.position.x,cam.position.z-clown.position.z);clown.visible=Math.sin(t*.7)>-.5}return}
