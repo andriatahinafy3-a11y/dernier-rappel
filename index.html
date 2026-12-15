@@ -303,6 +303,7 @@ function drawPanel(){const b=$('pc');b.textContent='';
 function openPanel(k){panel=k;$('pnl').classList.remove('hid');drawPanel();if(k==='char')preview(myChar)}
 $('pclose').onclick=closePanel;$('b-lv').onclick=()=>openPanel('level');$('b-mp').onclick=()=>openPanel('multi');$('b-ch').onclick=()=>openPanel('char');$('b-set').onclick=()=>openPanel('set');$('b-play').onclick=()=>launch(!!room);
 $('mn').onclick=goMain;setInterval(()=>{mpStat();if(room&&(panel==='multi'||panel==='level'))drawPanel()},900);
+$('re').onclick=()=>{cineClear();$('end').classList.add('hid');start()};
 $('nm').oninput=()=>{myName=($('nm').value.replace(/[<>]/g,'').trim().slice(0,14))||defName};
 async function launch(m){if(!A)initAudio();A.resume();closePanel();myName=($('nm').value.replace(/[<>]/g,'').trim().slice(0,14))||defName;if(m&&room&&leaderMe()&&!full())goCtr=Date.now();pub(true);
  $('main').classList.add('hid');const l=$('ld2');l.classList.remove('hid');l.textContent='Chargement des monstres…';try{await applyLevel()}catch(e){console.warn(e)}l.classList.add('hid');startIntro()}
