@@ -197,7 +197,7 @@ function cineClear(){barOn(false);$('sub').textContent='';$('sub').dataset.t='';
 function fadeCut(){const f=$('fade');f.style.transition='none';f.style.opacity=1;f.offsetWidth;f.style.transition='';setTimeout(()=>f.style.opacity=0,350)}
 function startIntro(){cineClear();state='cine';cin={name:'intro',t:0,dur:33,subs:[[.5,'Cirque Valmont. Été 1987.'],[5,'Chaque soir, Rosalie la clown faisait rire toute la région.'],[10.5,'Puis les visiteurs ont commencé à disparaître. Trente et un, en une seule saison.'],[16.5,'On n’a jamais retrouvé personne.'],[20.5,'Le cirque a fermé. Rosalie, elle, n’est jamais partie.'],[25,'Elle collectionne toujours.'],[28.8,'Cette nuit, tu es entré. Trouve les 5 tickets. Ressors vivant.']]};barOn(true);$('intro').classList.add('hid');$('main').classList.add('hid');setMus('story');$('rec').classList.remove('hid');clown.visible=false;torch.intensity=halo.intensity=0}
 function endIntro(){start()}
-function showEnd(){state='over';setMus('menu');$('red').style.opacity=0;barOn(false);$('sub').textContent='';$('et').textContent='Numéro 32.';$('ep').textContent='Ils t’ont gardé une place, à côté des autres. Tu ne repartiras plus.';$('end').classList.remove('hid')}
+function showEnd(){state='over';setMus('menu');$('red').style.opacity=0;barOn(false);$('sub').textContent='';$('et').textContent='Numéro 32.';$('ep').textContent='Ils t’ont gardé une place, à côté des autres. Tu ne repartiras plus.';$('end').style.zIndex=20;$('end').classList.remove('hid');$('re').onclick=()=>{cineClear();$('end').classList.add('hid');start()};$('mn').onclick=goMain}
 
 // ---------- multijoueur, cachettes, scares
 let SEED=Math.floor(Date.now()/900000),myMask=0,lastMask=-1,hid=null,hy=0,br=1,disc=0,saw=0,srch=0,exitOn=0,room=null,decoy=null,decT=35,decoyT=0,tpT=18,runNow=0,wasH=false,lastC=null,lastPres=0,avLast=performance.now();
@@ -307,7 +307,8 @@ $('re').onclick=()=>{cineClear();$('end').classList.add('hid');start()};
 $('re').onclick=()=>{cineClear();$('end').classList.add('hid');start()};
 $('nm').oninput=()=>{myName=($('nm').value.replace(/[<>]/g,'').trim().slice(0,14))||defName};
 async function launch(m){if(!A)initAudio();A.resume();closePanel();myName=($('nm').value.replace(/[<>]/g,'').trim().slice(0,14))||defName;if(m&&room&&leaderMe()&&!full())goCtr=Date.now();pub(true);
- $('main').classList.add('hid');const l=$('ld2');l.classList.remove('hid');l.textContent='Chargement des monstres…';try{await applyLevel()}catch(e){console.warn(e)}l.classList.add('hid');startIntro()}
+ $('main').classList.add('hid');const l=$('ld2');l.classList.remove('hid');l.textContent='Chargement des monstres…';try{await applyLevel()}catch(e){console.warn(e)}l.classList.add('hid');MONI.forEach(loadModel);startIntro()}
+
 // ---- musique
 function applyVol(){if(mg)mg.gain.value=.9*MV.master;if(mb)mb.gain.value=MV.music}
 function mtone(f,t,d,type,v){const o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mb);o.start(t);o.stop(t+d+.1)}
@@ -354,7 +355,7 @@ function cineUpdate(dt,t){shake=0;
   if(u>12&&u<15)kg.position.z=400.5+(u-12)*.3;
   if(u>12.5&&u<14.5){cam.position.x+=(Math.random()-.5)*.08;cam.position.y+=(Math.random()-.5)*.06;$('red').style.opacity=.35+Math.random()*.5;if(Math.random()<.2)burst(.15,.5,400)}
   if(u>14.5&&!k.s){k.s=1;scream();burst(.8,.6,500);hl.forEach(l=>l.intensity=0);$('fade').style.opacity=1}
-  if(u>17.5)showEnd()}}
+  if(u>11)showEnd()}}
 async function leaveGame(){if(room){try{await room.leave()}catch(e){}}room=null;amHost=false;gcode='';seenGo=null;mpStat()}
 async function enter(code,create){if(!lobby){gmsg='Multijoueur indisponible';return false}if(room)await leaveGame();
  try{room=await lobby.join('dr-'+code.toLowerCase())}catch(e){room=null;gmsg=(e&&e.code==='full')?'Partie pleine (8/8)':'Connexion au serveur impossible ('+((e&&e.code)||'erreur')+')';return false}
